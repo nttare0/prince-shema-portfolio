@@ -1,6 +1,6 @@
 "use client";
-import React from "react";
-import { Star, ExternalLink, Github } from "lucide-react";
+import React, { useState } from "react";
+import { Star, ExternalLink, Github, Lock } from "lucide-react";
 import { Reveal } from "@/components/ScrollFX";
 
 export type Project = {
@@ -8,10 +8,16 @@ export type Project = {
   title: string;
   /** Production URL — the public alias of the Vercel deployment */
   link: string;
-  /** GitHub repository name under github.com/nttare0 (may differ from title) */
-  repo: string;
-  /** "live" → interactive iframe preview of the deployed site; "github" → GitHub OG card */
+  /** GitHub repository name under github.com/nttare0, or null when private */
+  repo: string | null;
+  /** "live" → live Vercel deployment; "github" → GitHub repository card */
   preview: "live" | "github";
+  /** True when the live app sends X-Frame-Options: DENY / CSP frame-ancestors 'none' */
+  frameBlocked?: boolean;
+  /** Branded Open Graph / preview card URL from the deployed site */
+  thumbnail?: string;
+  /** Concise summary of what the project does */
+  description?: string;
   lang: string | null;
   stars: number;
   updated: string;
@@ -25,6 +31,71 @@ const LANG_COLOR: Record<string, string> = {
   CSS: "#563d7c",
   Go: "#00ADD8",
 };
+
+function ProjectPreviewMedia({ project }: { project: Project }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (project.preview === "live" && !project.frameBlocked) {
+    return (
+      <iframe
+        src={project.link}
+        title={`${project.title} — live preview`}
+        loading="lazy"
+        sandbox="allow-scripts allow-same-origin"
+        className="absolute inset-0 w-full h-full border-0 pointer-events-none scale-[1.02]"
+      />
+    );
+  }
+
+  const imageSrc = !imgFailed
+    ? project.thumbnail ??
+      (project.repo
+        ? `https://opengraph.githubassets.com/1/nttare0/${project.repo}`
+        : undefined)
+    : project.repo
+      ? `https://opengraph.githubassets.com/1/nttare0/${project.repo}`
+      : undefined;
+
+  if (imageSrc) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={imageSrc}
+        alt={`${project.title} preview`}
+        loading="lazy"
+        onError={() => {
+          if (!imgFailed) setImgFailed(true);
+        }}
+        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+      />
+    );
+  }
+
+  let hostname = project.link;
+  try {
+    hostname = new URL(project.link).hostname;
+  } catch {
+    // keep raw link
+  }
+
+  return (
+    <div className="absolute inset-0 flex flex-col justify-between p-5 bg-gradient-to-br from-neutral-900 via-neutral-950 to-black">
+      <div className="text-[11px] font-mono text-neutral-500 truncate pt-7">
+        {hostname}
+      </div>
+      <div>
+        <div className="text-white font-semibold text-base tracking-tight">
+          {project.title}
+        </div>
+        {project.description && (
+          <p className="text-neutral-400 text-xs line-clamp-2 mt-1">
+            {project.description}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export const HeroParallax = ({ projects }: { projects: Project[] }) => {
   const liveCount = projects.filter((p) => p.preview === "live").length;
@@ -60,23 +131,7 @@ export const HeroParallax = ({ projects }: { projects: Project[] }) => {
                 aria-label={`Open ${p.title}`}
                 className="relative block aspect-[16/10] overflow-hidden bg-neutral-900 border-b border-white/10"
               >
-                {p.preview === "live" ? (
-                  <iframe
-                    src={p.link}
-                    title={`${p.title} — live preview`}
-                    loading="lazy"
-                    sandbox="allow-scripts allow-same-origin"
-                    className="absolute inset-0 w-full h-full border-0 pointer-events-none scale-[1.02]"
-                  />
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={`https://opengraph.githubassets.com/1/nttare0/${p.repo}`}
-                    alt={`${p.title} repository on GitHub`}
-                    loading="lazy"
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                )}
+                <ProjectPreviewMedia project={p} />
                 <span
                   className={`absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] tracking-widest uppercase backdrop-blur-md border ${
                     p.preview === "live"
@@ -96,11 +151,22 @@ export const HeroParallax = ({ projects }: { projects: Project[] }) => {
                   <h3 className="text-white font-bold text-lg tracking-tight truncate">
                     {p.title}
                   </h3>
-                  <span className="flex items-center gap-1 text-yellow-400 text-xs font-mono shrink-0">
-                    <Star size={12} strokeWidth={2} /> {p.stars}
-                  </span>
+                  {p.repo ? (
+                    <span className="flex items-center gap-1 text-yellow-400 text-xs font-mono shrink-0">
+                      <Star size={12} strokeWidth={2} /> {p.stars}
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1 text-neutral-500 text-[11px] font-mono shrink-0">
+                      <Lock size={11} strokeWidth={2} /> private
+                    </span>
+                  )}
                 </div>
-                <p className="text-neutral-500 text-[11px] font-mono flex items-center gap-2">
+                {p.description && (
+                  <p className="text-neutral-400 text-xs leading-relaxed line-clamp-2">
+                    {p.description}
+                  </p>
+                )}
+                <p className="text-neutral-500 text-[11px] font-mono flex items-center gap-2 pt-0.5">
                   {p.lang ? (
                     <>
                       <span
@@ -115,14 +181,20 @@ export const HeroParallax = ({ projects }: { projects: Project[] }) => {
                   <span>·</span> updated {p.updated}
                 </p>
                 <div className="mt-auto pt-3 flex items-center justify-between">
-                  <a
-                    href={`https://github.com/nttare0/${p.repo}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[11px] text-neutral-400 hover:text-white font-mono flex items-center gap-1.5 transition-colors"
-                  >
-                    <Github size={12} /> code
-                  </a>
+                  {p.repo ? (
+                    <a
+                      href={`https://github.com/nttare0/${p.repo}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[11px] text-neutral-400 hover:text-white font-mono flex items-center gap-1.5 transition-colors"
+                    >
+                      <Github size={12} /> code
+                    </a>
+                  ) : (
+                    <span className="text-[11px] text-neutral-600 font-mono flex items-center gap-1.5">
+                      <Lock size={12} /> private repo
+                    </span>
+                  )}
                   <a
                     href={p.link}
                     target="_blank"

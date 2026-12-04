@@ -21,8 +21,9 @@ export default function HomePage() {
           <div className="text-md lg:text-xl pt-2 flex items-center justify-center flex-col">
             <Reveal delay={0.18} y={28}>
               <p className="w-full lg:w-1/2">
-                Software engineer in Rwanda building for the web — 32 public
-                repos, mostly TypeScript, everything built in the open.
+                Software engineer in Rwanda building for the web — 46 public
+                repos, 15 live apps on Vercel, mostly TypeScript, everything
+                built with intention.
               </p>
             </Reveal>
             <Reveal delay={0.32} y={24}>
