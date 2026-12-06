@@ -7,9 +7,9 @@ export default function TechnologiesSection() {
     return (
         <div className={`h-auto bg-dark-black p-10 mx-auto mt-6 rounded-xl max-w-[90%] lg:max-w-5xl flex flex-col gap-8 text-white`}>
             <Reveal y={36}>
-            <header className="flex flex-col gap-4">
-                <p className="text-2xl lgtext-4xl font-bold">The languages I ship with,</p>
-                <p className=" text-gray-400 text-[0.8rem] lg:text-[1.1rem]">Straight from my public GitHub repos — primary language detected across my 22 original projects:</p>
+            <header className="flex flex-col gap-3">
+                <p className="text-2xl lg:text-4xl font-bold">The languages I ship with,</p>
+                <p className="text-gray-400 text-[0.8rem] lg:text-[1.1rem]">Straight from my public GitHub repos — primary language detected across my 35 original projects:</p>
             </header>
             </Reveal>
             <section className="grid grid-cols-3 lg:grid-cols-4 gap-5">
