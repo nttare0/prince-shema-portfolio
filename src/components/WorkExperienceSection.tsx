@@ -6,61 +6,56 @@ import { workData } from "@/data";
 import { WorkExperience } from "@/types";
 import { Reveal } from "@/components/ScrollFX";
 
-
 export default function WorkExperienceSection() {
   const work: WorkExperience[] = workData;
   return (
     <TracingBeam
-      className={`h-auto max-w-[90%] bg-dark-black pl-8 py-10 lg:p-10 rounded-xl lg:max-w-5xl text-white`}
+      className="h-auto max-w-[90%] bg-dark-black pl-8 py-10 lg:p-10 rounded-xl lg:max-w-5xl text-white"
     >
-      <div className=" flex flex-col gap-10">
-        <header className=" text-2xl lg:text-4xl font-bold">Worked As,</header>
+      <div className="flex flex-col gap-10">
+        <header className="text-2xl lg:text-4xl font-bold">Worked As,</header>
         {work.map((w, index) => {
           return (
             <Reveal key={index} delay={0.1 * index} y={40}>
-            <div
-              className="justify-between lg:justify-normal flex gap-2 w-full lg:gap-6 lg:min-w-96 "
-            >
-              <div className="pt-1 min-w-[15%] lg:min-w-[0%] lg:max-w-16">
-                <Image
-                  alt={w.company}
-                  className="aspect-[3/2] object-contain lg:w-44"
-                  src={w.logo}
-                  width={176}
-                  height={118}
-                />
-              </div>
-              <div className="flex flex-col gap-9 min-w-[85%] lg:full">
-                <div className="flex flex-col">
-                  <div>
-                    <p className="font-medium text-[0.9rem] w-4/5 lg:text-[1.3rem]">
+              <div className="justify-between lg:justify-normal flex gap-4 w-full lg:gap-6 lg:min-w-96 items-start">
+                <div className="shrink-0 rounded-xl overflow-hidden bg-white p-1.5 w-14 h-14 lg:w-16 lg:h-16 flex items-center justify-center shadow-sm border border-white/10">
+                  <Image
+                    alt={w.company}
+                    className="w-full h-full object-contain"
+                    src={w.logo}
+                    width={64}
+                    height={64}
+                  />
+                </div>
+                <div className="flex flex-col gap-5 flex-1">
+                  <div className="flex flex-col gap-0.5">
+                    <p className="font-medium text-[0.95rem] lg:text-[1.3rem]">
                       {w.post}, {w.company}
                     </p>
-                  </div>
-                  <div>
                     <Link
-                      className="font-medium flex items-center"
+                      className="font-medium inline-flex items-center w-fit"
                       href={w.link}
+                      target="_blank"
+                      rel="noreferrer"
                     >
-                      <p className=" text-gray-400 text-[0.8rem] lg:text-[1.2rem]">
+                      <span className="text-gray-400 text-[0.85rem] lg:text-[1.1rem]">
                         {w.company}
-                      </p>
-                      <ArrowUpRight className="text-orange-300 w-8" />
+                      </span>
+                      <ArrowUpRight className="text-orange-300 w-5 h-5 ml-1" />
                     </Link>
                   </div>
-                </div>
-                <div className="flex flex-col gap-8 lg:gap-12 text-sm w-[96%] lg:w-full">
-                  {w.responsabilites.map((resp, i) => {
-                    return (
-                      <div className="flex p-0  max-w-full" key={i}>
-                        <ChevronRight className="min-w-8 text-orange-300" />
-                        <p className="max-w-full">{resp}</p>
-                      </div>
-                    );
-                  })}
+                  <div className="flex flex-col gap-4 text-sm lg:text-base text-neutral-300 w-full">
+                    {w.responsabilites.map((resp, i) => {
+                      return (
+                        <div className="flex items-start gap-2 max-w-full" key={i}>
+                          <ChevronRight className="w-5 h-5 shrink-0 mt-0.5 text-orange-300" />
+                          <p className="max-w-full leading-relaxed">{resp}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
-            </div>
             </Reveal>
           );
         })}
